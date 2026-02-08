@@ -1,0 +1,7 @@
+loki:
+  enabled: true
+  size: 10Gi
+promtail:
+  enabled: false
+grafana:
+  enabled: false

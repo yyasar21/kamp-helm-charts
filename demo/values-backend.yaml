@@ -1,0 +1,36 @@
+# Grafana zaten ayrı kurulu; demo'nun Grafana'sı ClusterRole çakışması yaratmasın diye kapatıyoruz
+grafana:
+  enabled: false
+
+opentelemetry-collector:
+  config:
+    exporters:
+      otlphttp/metrics:
+        endpoint: http://mimir-gateway.mimir.svc.cluster.local/api/v1/otlp
+        tls:
+          insecure: true
+      otlphttp/traces:
+        endpoint: http://tempo-distributor.tempo.svc.cluster.local/api/v1/traces
+        tls:
+          insecure: true
+      otlphttp/logs:
+        endpoint: http://loki-gateway.loki.svc.cluster.local
+        tls:
+          insecure: true
+      debug/metrics:
+        verbosity: detailed
+      debug/traces:
+        verbosity: detailed
+      debug/logs:
+        verbosity: detailed
+    service:
+      pipelines:
+        traces:
+          exporters: [otlp/jaeger, spanmetrics, otlphttp/traces]
+          #exporters: [otlp/jaeger, spanmetrics, otlphttp/traces, debug/traces]
+        metrics:
+          exporters: [otlphttp/prometheus, otlphttp/metrics]
+          #exporters: [otlphttp/prometheus, otlphttp/metrics, debug/metrics]
+        logs:
+          exporters: [opensearch, otlphttp/logs]
+          #exporters: [opensearch, otlphttp/logs, debug/logs]

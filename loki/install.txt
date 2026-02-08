@@ -1,0 +1,11 @@
+kubectl create namespace loki
+
+helm repo add grafana https://grafana.github.io/helm-charts
+
+helm repo update
+
+helm upgrade --install loki --namespace=loki grafana/loki-stack --values values.yaml --create-namespace
+
+kubectl get pods -n loki -w
+
+kubectl port-forward -n loki svc/loki-gateway 8080:80
